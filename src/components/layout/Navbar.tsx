@@ -1,8 +1,7 @@
-
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, LayoutDashboard, Menu, Zap } from "lucide-react";
+import { ShoppingCart, LayoutDashboard, Menu, Zap, Trash2, Plus, Minus } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { Button } from "@/components/ui/button";
 import { 
@@ -26,6 +25,8 @@ export function Navbar() {
   const itemCount = useCartStore((state) => state.getItemCount());
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
+  const removeItem = useCartStore((state) => state.removeItem);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
 
   return (
     <motion.header
@@ -70,29 +71,52 @@ export function Navbar() {
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent className="glass-morphism border-white/10 text-white w-full sm:max-w-md">
+            <SheetContent className="glass-morphism border-white/10 text-white w-full sm:max-w-md flex flex-col">
               <SheetHeader>
                 <SheetTitle className="text-white font-headline text-2xl">Cart Orchestration</SheetTitle>
               </SheetHeader>
-              <div className="mt-8 flex flex-col h-[calc(100vh-200px)]">
+              <div className="mt-8 flex flex-col flex-1">
                 {cartItems.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
                     <ShoppingCart className="w-12 h-12 mb-4 opacity-20" />
                     <p>Your workspace is empty.</p>
                   </div>
                 ) : (
-                  <div className="flex-1 overflow-y-auto space-y-4 pr-4">
+                  <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
                     {cartItems.map((item) => (
-                      <div key={item.id} className="flex gap-4 p-4 rounded-xl glass border-white/5">
-                        <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted">
+                      <div key={item.id} className="group relative flex gap-4 p-4 rounded-xl glass border-white/5 hover:border-white/10 transition-all">
+                        <div className="w-20 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                           <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                         </div>
-                        <div className="flex-1">
-                          <h4 className="font-subheadline text-sm font-bold">{item.name}</h4>
-                          <p className="text-xs text-muted-foreground line-clamp-1">{item.description}</p>
-                          <div className="mt-2 flex items-center justify-between">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start gap-2">
+                            <h4 className="font-subheadline text-sm font-bold truncate">{item.name}</h4>
+                            <button 
+                              onClick={() => removeItem(item.id)}
+                              className="text-muted-foreground hover:text-rose-400 transition-colors p-1"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground line-clamp-1 mb-2">{item.category}</p>
+                          <div className="flex items-center justify-between mt-auto">
                             <span className="text-sm font-code text-accent">${item.price.toLocaleString()}</span>
-                            <span className="text-xs">Qty: {item.quantity}</span>
+                            
+                            <div className="flex items-center gap-2 bg-white/5 rounded-lg border border-white/5 px-1 py-1">
+                              <button 
+                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                className="w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded-md transition-colors"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
+                              <button 
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                className="w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded-md transition-colors"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -100,15 +124,17 @@ export function Navbar() {
                   </div>
                 )}
 
-                <div className="mt-auto border-t border-white/10 pt-6 space-y-4">
-                  <div className="flex justify-between items-center text-lg font-headline">
-                    <span>Total Throughput</span>
-                    <span className="text-primary">${total.toLocaleString()}</span>
+                {cartItems.length > 0 && (
+                  <div className="mt-auto border-t border-white/10 pt-6 space-y-4">
+                    <div className="flex justify-between items-center text-lg font-headline">
+                      <span>Total Throughput</span>
+                      <span className="text-primary">${total.toLocaleString()}</span>
+                    </div>
+                    <Button asChild className="w-full h-12 bg-primary hover:bg-primary/80 text-white font-bold rounded-xl shadow-lg shadow-primary/20">
+                      <Link href="/checkout">Initialize Checkout Sequence</Link>
+                    </Button>
                   </div>
-                  <Button asChild className="w-full h-12 bg-primary hover:bg-primary/80 text-white font-bold rounded-xl shadow-lg shadow-primary/20">
-                    <Link href="/checkout">Initialize Checkout Sequence</Link>
-                  </Button>
-                </div>
+                )}
               </div>
             </SheetContent>
           </Sheet>

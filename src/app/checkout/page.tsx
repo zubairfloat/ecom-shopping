@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -15,7 +14,8 @@ import {
   Lock,
   ArrowRight,
   ChevronLeft,
-  Zap
+  Zap,
+  Trash2
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -25,6 +25,7 @@ export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
+  const removeItem = useCartStore((state) => state.removeItem);
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
@@ -161,15 +162,29 @@ export default function CheckoutPage() {
               <h3 className="font-headline text-xl text-white mb-6">Order Summary</h3>
               
               <div className="space-y-4 mb-6">
-                {cartItems.map((item) => (
-                  <div key={item.id} className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <p className="text-sm font-bold text-white line-clamp-1">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                {cartItems.length === 0 ? (
+                  <p className="text-sm text-muted-foreground italic text-center py-8">Your cart is currently empty.</p>
+                ) : (
+                  cartItems.map((item) => (
+                    <div key={item.id} className="flex justify-between items-start group">
+                      <div className="flex-1 min-w-0 pr-2">
+                        <p className="text-sm font-bold text-white truncate">{item.name}</p>
+                        <div className="flex items-center gap-3">
+                          <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                          <button 
+                            onClick={() => removeItem(item.id)}
+                            className="text-[10px] text-rose-400 hover:text-rose-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                      <span className="text-sm font-code text-muted-foreground flex-shrink-0">
+                        ${(item.price * item.quantity).toLocaleString()}
+                      </span>
                     </div>
-                    <span className="text-sm font-code text-muted-foreground">${(item.price * item.quantity).toLocaleString()}</span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
 
               <Separator className="bg-white/10 mb-6" />

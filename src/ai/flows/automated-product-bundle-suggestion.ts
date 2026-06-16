@@ -65,19 +65,19 @@ ID: {{{currentProduct.id}}}
 Name: {{{currentProduct.name}}}
 Category: {{{currentProduct.category}}}
 Description: {{{currentProduct.description}}}
-Price: \${{{currentProduct.price}}}
+Price: USD {{{currentProduct.price}}}
 {{/if}}
 
 {{#if cartItems}}
 Items currently in the shopping cart:
 {{#each cartItems}}
-- ID: {{{this.productId}}}, Name: {{{this.productName}}}, Quantity: {{{this.quantity}}}, Price: \${{{this.price}}}
+- ID: {{{this.productId}}}, Name: {{{this.productName}}}, Quantity: {{{this.quantity}}}, Price: USD {{{this.price}}}
 {{/each}}
 {{/if}}
 
 Available Product Catalog (use these products for bundles):
 {{#each productCatalog}}
-- ID: {{{this.id}}}, Name: {{{this.name}}}, Category: {{{this.category}}}, Description: {{{this.description}}}, Price: \${{{this.price}}}
+- ID: {{{this.id}}}, Name: {{{this.name}}}, Category: {{{this.category}}}, Description: {{{this.description}}}, Price: USD {{{this.price}}}
 {{/each}}
 
 Based on the shopper's context (current product or cart items) and the available product catalog, suggest up to 3 contextually relevant product bundles. Each bundle should consist of 2-4 complementary products. For each suggested bundle, provide a descriptive name, a brief explanation of why it's a good bundle, and a confidence score (from 0.0 to 1.0) indicating how relevant and attractive you believe the bundle is. Only use products from the 'Available Product Catalog'. Ensure product IDs in bundles match those in the catalog.`,

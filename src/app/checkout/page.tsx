@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -14,7 +15,11 @@ import {
   Lock,
   ArrowRight,
   ChevronLeft,
-  Zap
+  Zap,
+  Apple,
+  SmartphoneNfc,
+  Layers,
+  Building2
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -26,9 +31,19 @@ const DELIVERY_OPTIONS = [
   { id: "day", tier: "Same-Day", eta: "Today", cost: "$599.00", price: 599, confidence: "94.5%" },
 ];
 
+const PAYMENT_METHODS = [
+  { id: "stripe", name: "Credit Card / Stripe", icon: CreditCard, provider: "Secure Gateway", color: "text-blue-400" },
+  { id: "apple", name: "Apple Pay", icon: Apple, provider: "Apple Inc.", color: "text-white" },
+  { id: "google", name: "Google Pay", icon: SmartphoneNfc, provider: "Google Cloud", color: "text-emerald-400" },
+  { id: "affirm", name: "Affirm", icon: Zap, provider: "BNPL Layer", color: "text-indigo-400" },
+  { id: "progressive", name: "Progressive Leasing", icon: Layers, provider: "Enterprise Lease", color: "text-orange-400" },
+];
+
 export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState("exp");
+  const [selectedPaymentId, setSelectedPaymentId] = useState("stripe");
+  
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
   const removeItem = useCartStore((state) => state.removeItem);
@@ -132,22 +147,63 @@ export default function CheckoutPage() {
                       <h2 className="text-2xl font-headline text-white">Payment Orchestration</h2>
                     </div>
                     
-                    <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-                      <div className="flex justify-between items-center mb-6">
-                        <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">Secure Transaction Tunnel</span>
-                        <div className="flex gap-2">
-                          <Zap className="w-4 h-4 text-accent fill-accent" />
-                          <Lock className="w-4 h-4 text-muted-foreground" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {PAYMENT_METHODS.map((method) => (
+                        <div 
+                          key={method.id}
+                          onClick={() => setSelectedPaymentId(method.id)}
+                          className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-4 ${selectedPaymentId === method.id ? 'border-primary bg-primary/5' : 'border-white/5 hover:border-white/10 bg-white/5'}`}
+                        >
+                          <div className={`p-3 rounded-xl bg-white/5 ${method.color}`}>
+                            <method.icon className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <p className="font-bold text-white text-sm">{method.name}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest">{method.provider}</p>
+                          </div>
                         </div>
-                      </div>
-                      <div className="space-y-4">
-                        <Input className="glass border-white/10 h-12 text-white font-code" placeholder="Card Number" />
-                        <div className="grid grid-cols-2 gap-4">
-                          <Input className="glass border-white/10 h-12 text-white" placeholder="MM / YY" />
-                          <Input className="glass border-white/10 h-12 text-white" placeholder="CVC" />
-                        </div>
-                      </div>
+                      ))}
                     </div>
+
+                    <AnimatePresence mode="wait">
+                      {selectedPaymentId === 'stripe' && (
+                        <motion.div 
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -10 }}
+                          className="p-6 rounded-2xl bg-white/5 border border-white/10"
+                        >
+                          <div className="flex justify-between items-center mb-6">
+                            <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">Secure Transaction Tunnel</span>
+                            <div className="flex gap-2">
+                              <Zap className="w-4 h-4 text-accent fill-accent" />
+                              <Lock className="w-4 h-4 text-muted-foreground" />
+                            </div>
+                          </div>
+                          <div className="space-y-4">
+                            <Input className="glass border-white/10 h-12 text-white font-code" placeholder="Card Number" />
+                            <div className="grid grid-cols-2 gap-4">
+                              <Input className="glass border-white/10 h-12 text-white" placeholder="MM / YY" />
+                              <Input className="glass border-white/10 h-12 text-white" placeholder="CVC" />
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {selectedPaymentId !== 'stripe' && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="p-12 rounded-2xl bg-white/5 border border-white/10 border-dashed flex flex-col items-center justify-center text-center"
+                        >
+                          <div className="p-4 rounded-full bg-primary/10 mb-4">
+                            <Building2 className="w-8 h-8 text-primary" />
+                          </div>
+                          <p className="text-white font-headline mb-2">Redirecting to {PAYMENT_METHODS.find(m => m.id === selectedPaymentId)?.name}</p>
+                          <p className="text-xs text-muted-foreground max-w-xs">You will be securely redirected to complete your enterprise transaction via the {selectedPaymentId} protocol.</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
 
@@ -169,7 +225,7 @@ export default function CheckoutPage() {
             <div className="glass-morphism border-white/5 rounded-3xl p-8 sticky top-32">
               <h3 className="font-headline text-xl text-white mb-6">Order Summary</h3>
               
-              <div className="space-y-4 mb-6">
+              <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
                 {cartItems.length === 0 ? (
                   <p className="text-sm text-muted-foreground italic text-center py-8">Your cart is currently empty.</p>
                 ) : (

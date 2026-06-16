@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow that suggests product bundles based on a shopper's current product view or shopping cart items.
@@ -81,14 +80,7 @@ Available Product Catalog (use these products for bundles):
 - ID: {{{this.id}}}, Name: {{{this.name}}}, Category: {{{this.category}}}, Description: {{{this.description}}}, Price: \${{{this.price}}}
 {{/each}}
 
-Based on the shopper's context (current product or cart items) and the available product catalog, suggest up to 3 contextually relevant product bundles. Each bundle should consist of 2-4 complementary products. For each suggested bundle, provide a descriptive name, a brief explanation of why it's a good bundle, and a confidence score (from 0.0 to 1.0) indicating how relevant and attractive you believe the bundle is. Only use products from the 'Available Product Catalog'. Ensure product IDs in bundles match those in the catalog.
-
-Strictly adhere to the following JSON output format:
-
-\`\`\`json
-{{{_output_schema}}}
-\`\`\`
-`,
+Based on the shopper's context (current product or cart items) and the available product catalog, suggest up to 3 contextually relevant product bundles. Each bundle should consist of 2-4 complementary products. For each suggested bundle, provide a descriptive name, a brief explanation of why it's a good bundle, and a confidence score (from 0.0 to 1.0) indicating how relevant and attractive you believe the bundle is. Only use products from the 'Available Product Catalog'. Ensure product IDs in bundles match those in the catalog.`,
 });
 
 const automatedProductBundleSuggestionFlow = ai.defineFlow(

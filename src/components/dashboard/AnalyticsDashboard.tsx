@@ -16,7 +16,8 @@ import {
   ArrowDownRight,
   Zap,
   Globe,
-  Database
+  Database,
+  ShieldCheck
 } from "lucide-react";
 
 const REVENUE_DATA = [
@@ -27,14 +28,6 @@ const REVENUE_DATA = [
   { name: '16:00', value: 500 },
   { name: '20:00', value: 900 },
   { name: '23:59', value: 1100 },
-];
-
-const INVENTORY_DATA = [
-  { name: 'Neural Core', stock: 12, sales: 45 },
-  { name: 'Quantum Link', stock: 8, sales: 32 },
-  { name: 'Holo Display', stock: 15, sales: 28 },
-  { name: 'Edge Gateway', stock: 42, sales: 88 },
-  { name: 'Cyber Sentinel', stock: 5, sales: 12 },
 ];
 
 export function AnalyticsDashboard() {
@@ -158,5 +151,3 @@ export function AnalyticsDashboard() {
     </div>
   );
 }
-
-import { ShieldCheck } from "lucide-react";

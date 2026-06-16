@@ -5,21 +5,17 @@ import { motion } from "framer-motion";
 import { PRODUCT_CATALOG, Product } from "@/lib/mock-data";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, Plus, ArrowUpRight } from "lucide-react";
+import { Plus, ArrowUpRight } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
-import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 
 export function ProductGrid() {
   const addItem = useCartStore((state) => state.addItem);
-  const { toast } = useToast();
 
   const handleAddToCart = (product: Product) => {
     addItem(product);
-    toast({
-      title: "Module Synchronized",
-      description: `${product.name} has been added to your cart orchestration.`,
-    });
+    // Success notifications via toast are disabled per core guidelines.
+    // Toasts are reserved for errors only.
   };
 
   const container = {
@@ -61,7 +57,7 @@ export function ProductGrid() {
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {PRODUCT_CATALOG.map((product, idx) => (
+          {PRODUCT_CATALOG.map((product) => (
             <motion.div key={product.id} variants={itemAnim}>
               <Card className="group relative overflow-hidden glass-morphism border-white/5 hover:border-primary/50 transition-all duration-500 h-full flex flex-col">
                 <div className="relative aspect-square overflow-hidden">

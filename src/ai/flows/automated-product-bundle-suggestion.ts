@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow that suggests product bundles based on a shopper's current product view or shopping cart items.
@@ -27,7 +28,7 @@ const CartItemSchema = z.object({
 
 const AutomatedProductBundleSuggestionInputSchema = z.object({
   currentProduct: ProductSchema.optional().describe('Details of the product the shopper is currently viewing.'),
-  cartItems: z.array(CartItemSchema).optional().describe('A list of products currently in the shopper\u0027s cart.'),
+  cartItems: z.array(CartItemSchema).optional().describe('A list of products currently in the shopper\'s cart.'),
   productCatalog: z.array(ProductSchema).describe('The full catalog of available products to choose from for bundles.'),
 });
 export type AutomatedProductBundleSuggestionInput = z.infer<typeof AutomatedProductBundleSuggestionInputSchema>;
@@ -65,28 +66,29 @@ ID: {{{currentProduct.id}}}
 Name: {{{currentProduct.name}}}
 Category: {{{currentProduct.category}}}
 Description: {{{currentProduct.description}}}
-Price: ${{currentProduct.price}}
+Price: \${{{currentProduct.price}}}
 {{/if}}
 
-{{#if cartItems.length}}
+{{#if cartItems}}
 Items currently in the shopping cart:
 {{#each cartItems}}
-- ID: {{{this.productId}}}, Name: {{{this.productName}}}, Quantity: {{{this.quantity}}}, Price: ${{this.price}}
+- ID: {{{this.productId}}}, Name: {{{this.productName}}}, Quantity: {{{this.quantity}}}, Price: \${{{this.price}}}
 {{/each}}
 {{/if}}
 
 Available Product Catalog (use these products for bundles):
 {{#each productCatalog}}
-- ID: {{{this.id}}}, Name: {{{this.name}}}, Category: {{{this.category}}}, Description: {{{this.description}}}, Price: ${{this.price}}
+- ID: {{{this.id}}}, Name: {{{this.name}}}, Category: {{{this.category}}}, Description: {{{this.description}}}, Price: \${{{this.price}}}
 {{/each}}
 
 Based on the shopper's context (current product or cart items) and the available product catalog, suggest up to 3 contextually relevant product bundles. Each bundle should consist of 2-4 complementary products. For each suggested bundle, provide a descriptive name, a brief explanation of why it's a good bundle, and a confidence score (from 0.0 to 1.0) indicating how relevant and attractive you believe the bundle is. Only use products from the 'Available Product Catalog'. Ensure product IDs in bundles match those in the catalog.
 
 Strictly adhere to the following JSON output format:
 
-```json
+\`\`\`json
 {{{_output_schema}}}
-````,
+\`\`\`
+`,
 });
 
 const automatedProductBundleSuggestionFlow = ai.defineFlow(

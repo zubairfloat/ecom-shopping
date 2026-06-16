@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingCart, LayoutDashboard, Search, Menu, Zap } from "lucide-react";
+import { ShoppingCart, LayoutDashboard, Menu, Zap } from "lucide-react";
 import { useCartStore } from "@/store/cart-store";
 import { Button } from "@/components/ui/button";
 import { 
@@ -20,6 +20,9 @@ export function Navbar() {
   const opacity = useTransform(scrollY, [0, 100], [0, 1]);
   const blur = useTransform(scrollY, [0, 100], [0, 12]);
   
+  const headerBg = useTransform(opacity, (o) => `rgba(15, 23, 42, ${0.7 * o})`);
+  const headerBlur = useTransform(blur, (b) => `blur(${b}px)`);
+  
   const itemCount = useCartStore((state) => state.getItemCount());
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
@@ -27,10 +30,10 @@ export function Navbar() {
   return (
     <motion.header
       style={{
-        backgroundColor: `rgba(15, 23, 42, ${0.7 * (opacity as any).get()})`,
-        backdropFilter: `blur(${(blur as any).get()}px)`,
+        backgroundColor: headerBg,
+        backdropFilter: headerBlur,
       }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 transition-all duration-300"
+      className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 transition-colors duration-300"
     >
       <div className="container mx-auto px-6 h-20 flex items-center justify-between">
         <div className="flex items-center gap-12">

@@ -9,14 +9,15 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Plus, CheckCircle2 } from "lucide-react";
+import { Sparkles, CheckCircle2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export function BundleSuggestions() {
   const [suggestion, setSuggestion] = useState<AutomatedProductBundleSuggestionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const cartItems = useCartStore((state) => state.items);
-  const addItem = useCartStore((state) => state.addItem);
+  const { toast } = useToast();
 
   useEffect(() => {
     async function fetchBundles() {
@@ -39,14 +40,18 @@ export function BundleSuggestions() {
         });
         setSuggestion(result);
       } catch (error) {
-        console.error("AI Bundle generation failed:", error);
+        toast({
+          variant: "destructive",
+          title: "Intelligence Module Failure",
+          description: "Could not generate bundle suggestions at this time."
+        });
       } finally {
         setLoading(false);
       }
     }
 
     fetchBundles();
-  }, [cartItems.length === 0]); // Re-fetch only if cart significantly changes (simplified for demo)
+  }, [cartItems.length]);
 
   if (loading) {
     return (

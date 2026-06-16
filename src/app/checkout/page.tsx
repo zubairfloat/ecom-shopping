@@ -1,0 +1,209 @@
+
+"use client";
+
+import { useState } from "react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCartStore } from "@/store/cart-store";
+import { motion, AnimatePresence } from "framer-motion";
+import { 
+  CheckCircle2, 
+  CreditCard, 
+  ShieldCheck, 
+  Truck, 
+  Lock,
+  ArrowRight,
+  ChevronLeft,
+  Zap
+} from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+
+const STEPS = ["Identity", "Logistics", "Payment"];
+
+export default function CheckoutPage() {
+  const [currentStep, setCurrentStep] = useState(0);
+  const cartItems = useCartStore((state) => state.items);
+  const total = useCartStore((state) => state.getTotal());
+
+  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Navbar />
+      
+      <div className="pt-32 pb-20 px-6 container mx-auto">
+        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-12">
+          {/* Main Checkout Flow */}
+          <div className="flex-1 space-y-12">
+            {/* Step Indicators */}
+            <div className="flex items-center justify-between max-w-md mx-auto">
+              {STEPS.map((step, idx) => (
+                <div key={step} className="flex items-center gap-4">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${idx === currentStep ? 'bg-primary border-primary text-white shadow-[0_0_15px_rgba(79,70,229,0.4)]' : idx < currentStep ? 'bg-accent border-accent text-white' : 'border-white/10 text-muted-foreground'}`}>
+                    {idx < currentStep ? <CheckCircle2 className="w-5 h-5" /> : idx + 1}
+                  </div>
+                  <span className={`hidden sm:block text-sm font-medium ${idx === currentStep ? 'text-white' : 'text-muted-foreground'}`}>{step}</span>
+                  {idx < STEPS.length - 1 && <div className="w-8 h-px bg-white/10 mx-2" />}
+                </div>
+              ))}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentStep}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="glass-morphism border-white/5 rounded-3xl p-8 md:p-12"
+              >
+                {currentStep === 0 && (
+                  <div className="space-y-8">
+                    <div className="flex items-center gap-4 mb-4">
+                      <ShieldCheck className="w-8 h-8 text-primary" />
+                      <h2 className="text-2xl font-headline text-white">Identity Verification</h2>
+                    </div>
+                    <p className="text-muted-foreground text-sm">Establish your enterprise profile to initialize the secure transaction tunnel.</p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Legal Name</label>
+                        <Input className="glass border-white/10 h-12 text-white" placeholder="Satoshi Nakamoto" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Enterprise Email</label>
+                        <Input className="glass border-white/10 h-12 text-white" placeholder="satoshi@nexus.io" />
+                      </div>
+                      <div className="space-y-2 md:col-span-2">
+                        <label className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Company TIN / Registration</label>
+                        <Input className="glass border-white/10 h-12 text-white" placeholder="NX-8821-4402" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 1 && (
+                  <div className="space-y-8">
+                    <div className="flex items-center gap-4 mb-4">
+                      <Truck className="w-8 h-8 text-secondary" />
+                      <h2 className="text-2xl font-headline text-white">Logistics Intelligence</h2>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {[
+                        { tier: "Standard", eta: "5-7 Days", cost: "Included", confidence: "99.2%" },
+                        { tier: "Express", eta: "48 Hours", cost: "$149.00", confidence: "99.8%", active: true },
+                        { tier: "Same-Day", eta: "Today", cost: "$599.00", confidence: "94.5%" },
+                      ].map((item, i) => (
+                        <div key={i} className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between ${item.active ? 'border-primary bg-primary/5' : 'border-white/5 hover:border-white/10 bg-white/5'}`}>
+                          <div className="flex items-center gap-4">
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${item.active ? 'border-primary' : 'border-white/20'}`}>
+                              {item.active && <div className="w-2 h-2 rounded-full bg-primary" />}
+                            </div>
+                            <div>
+                              <p className="font-bold text-white">{item.tier} Deployment</p>
+                              <p className="text-xs text-muted-foreground">ETA: {item.eta}</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-code text-sm text-accent">{item.cost}</p>
+                            <p className="text-[10px] text-muted-foreground">Confidence: {item.confidence}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 2 && (
+                  <div className="space-y-8">
+                    <div className="flex items-center gap-4 mb-4">
+                      <CreditCard className="w-8 h-8 text-accent" />
+                      <h2 className="text-2xl font-headline text-white">Payment Orchestration</h2>
+                    </div>
+                    
+                    <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
+                      <div className="flex justify-between items-center mb-6">
+                        <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">Secure Transaction Tunnel</span>
+                        <div className="flex gap-2">
+                          <Zap className="w-4 h-4 text-accent fill-accent" />
+                          <Lock className="w-4 h-4 text-muted-foreground" />
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <Input className="glass border-white/10 h-12 text-white font-code" placeholder="Card Number" />
+                        <div className="grid grid-cols-2 gap-4">
+                          <Input className="glass border-white/10 h-12 text-white" placeholder="MM / YY" />
+                          <Input className="glass border-white/10 h-12 text-white" placeholder="CVC" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-12 flex items-center justify-between">
+                  <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0} className="text-muted-foreground hover:text-white">
+                    <ChevronLeft className="w-4 h-4 mr-2" /> Back
+                  </Button>
+                  <Button onClick={nextStep} className="bg-primary hover:bg-primary/80 text-white rounded-xl h-12 px-8 font-bold">
+                    {currentStep === STEPS.length - 1 ? 'Execute Transaction' : 'Proceed to Step ' + (currentStep + 2)}
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Sidebar Summary */}
+          <aside className="lg:w-96 space-y-6">
+            <div className="glass-morphism border-white/5 rounded-3xl p-8 sticky top-32">
+              <h3 className="font-headline text-xl text-white mb-6">Order Summary</h3>
+              
+              <div className="space-y-4 mb-6">
+                {cartItems.map((item) => (
+                  <div key={item.id} className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <p className="text-sm font-bold text-white line-clamp-1">{item.name}</p>
+                      <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                    </div>
+                    <span className="text-sm font-code text-muted-foreground">${(item.price * item.quantity).toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+
+              <Separator className="bg-white/10 mb-6" />
+
+              <div className="space-y-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="text-white">${total.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Logistics</span>
+                  <span className="text-white">$149.00</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tax</span>
+                  <span className="text-white">$0.00</span>
+                </div>
+                <Separator className="bg-white/10" />
+                <div className="flex justify-between text-lg font-headline pt-2">
+                  <span className="text-white">Total</span>
+                  <span className="text-primary">${(total + 149).toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="mt-8 flex items-center gap-3 p-4 rounded-xl bg-accent/5 border border-accent/20">
+                <ShieldCheck className="w-5 h-5 text-accent" />
+                <p className="text-[10px] text-accent font-bold uppercase tracking-widest leading-none">
+                  Encrypted via Nexus Trust Layer
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

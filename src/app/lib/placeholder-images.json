@@ -1,0 +1,41 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-tech",
+      "description": "Abstract futuristic tech background",
+      "imageUrl": "https://picsum.photos/seed/tech/1920/1080",
+      "imageHint": "futuristic technology"
+    },
+    {
+      "id": "neural-interface",
+      "description": "Premium neural processing unit",
+      "imageUrl": "https://picsum.photos/seed/neural/800/800",
+      "imageHint": "microchip hardware"
+    },
+    {
+      "id": "quantum-server",
+      "description": "Enterprise quantum server module",
+      "imageUrl": "https://picsum.photos/seed/quantum/800/800",
+      "imageHint": "server rack"
+    },
+    {
+      "id": "cyber-optic",
+      "description": "High-fidelity cyber optic sensor",
+      "imageUrl": "https://picsum.photos/seed/optic/800/800",
+      "imageHint": "camera lens"
+    },
+    {
+      "id": "data-core",
+      "description": "Hyper-converged data storage core",
+      "imageUrl": "https://picsum.photos/seed/storage/800/800",
+      "imageHint": "data storage"
+    },
+    {
+      "id": "holographic-display",
+      "description": "Next-gen holographic display workstation",
+      "imageUrl": "https://picsum.photos/seed/holo/800/800",
+      "imageHint": "holographic display"
+    }
+  ]
+}

@@ -14,18 +14,26 @@ import {
   Lock,
   ArrowRight,
   ChevronLeft,
-  Zap,
-  Trash2
+  Zap
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 const STEPS = ["Identity", "Logistics", "Payment"];
 
+const DELIVERY_OPTIONS = [
+  { id: "std", tier: "Standard", eta: "5-7 Days", cost: "Included", price: 0, confidence: "99.2%" },
+  { id: "exp", tier: "Express", eta: "48 Hours", cost: "$149.00", price: 149, confidence: "99.8%" },
+  { id: "day", tier: "Same-Day", eta: "Today", cost: "$599.00", price: 599, confidence: "94.5%" },
+];
+
 export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState(0);
+  const [selectedDeliveryId, setSelectedDeliveryId] = useState("exp");
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
   const removeItem = useCartStore((state) => state.removeItem);
+
+  const selectedDelivery = DELIVERY_OPTIONS.find(opt => opt.id === selectedDeliveryId) || DELIVERY_OPTIONS[1];
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
@@ -92,15 +100,15 @@ export default function CheckoutPage() {
                     </div>
                     
                     <div className="space-y-4">
-                      {[
-                        { tier: "Standard", eta: "5-7 Days", cost: "Included", confidence: "99.2%" },
-                        { tier: "Express", eta: "48 Hours", cost: "$149.00", confidence: "99.8%", active: true },
-                        { tier: "Same-Day", eta: "Today", cost: "$599.00", confidence: "94.5%" },
-                      ].map((item, i) => (
-                        <div key={i} className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between ${item.active ? 'border-primary bg-primary/5' : 'border-white/5 hover:border-white/10 bg-white/5'}`}>
+                      {DELIVERY_OPTIONS.map((item) => (
+                        <div 
+                          key={item.id} 
+                          onClick={() => setSelectedDeliveryId(item.id)}
+                          className={`p-4 rounded-xl border-2 transition-all cursor-pointer flex items-center justify-between ${selectedDeliveryId === item.id ? 'border-primary bg-primary/5' : 'border-white/5 hover:border-white/10 bg-white/5'}`}
+                        >
                           <div className="flex items-center gap-4">
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${item.active ? 'border-primary' : 'border-white/20'}`}>
-                              {item.active && <div className="w-2 h-2 rounded-full bg-primary" />}
+                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${selectedDeliveryId === item.id ? 'border-primary' : 'border-white/20'}`}>
+                              {selectedDeliveryId === item.id && <div className="w-2 h-2 rounded-full bg-primary" />}
                             </div>
                             <div>
                               <p className="font-bold text-white">{item.tier} Deployment</p>
@@ -195,8 +203,8 @@ export default function CheckoutPage() {
                   <span className="text-white">${total.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Logistics</span>
-                  <span className="text-white">$149.00</span>
+                  <span className="text-muted-foreground">Logistics ({selectedDelivery.tier})</span>
+                  <span className="text-white">{selectedDelivery.price === 0 ? 'Included' : `$${selectedDelivery.price.toLocaleString()}`}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tax</span>
@@ -205,7 +213,7 @@ export default function CheckoutPage() {
                 <Separator className="bg-white/10" />
                 <div className="flex justify-between text-lg font-headline pt-2">
                   <span className="text-white">Total</span>
-                  <span className="text-primary">${(total + 149).toLocaleString()}</span>
+                  <span className="text-primary">${(total + selectedDelivery.price).toLocaleString()}</span>
                 </div>
               </div>
 

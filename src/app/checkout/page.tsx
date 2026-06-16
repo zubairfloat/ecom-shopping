@@ -19,7 +19,10 @@ import {
   Apple,
   SmartphoneNfc,
   Layers,
-  Building2
+  Building2,
+  Wallet,
+  ShoppingBag,
+  Clock
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
@@ -35,6 +38,9 @@ const PAYMENT_METHODS = [
   { id: "stripe", name: "Credit Card / Stripe", icon: CreditCard, provider: "Secure Gateway", color: "text-blue-400" },
   { id: "apple", name: "Apple Pay", icon: Apple, provider: "Apple Inc.", color: "text-white" },
   { id: "google", name: "Google Pay", icon: SmartphoneNfc, provider: "Google Cloud", color: "text-emerald-400" },
+  { id: "paypal", name: "PayPal", icon: Wallet, provider: "Digital Wallet", color: "text-blue-500" },
+  { id: "klarna", name: "Klarna", icon: ShoppingBag, provider: "Smoooth Payments", color: "text-pink-400" },
+  { id: "afterpay", name: "Afterpay", icon: Clock, provider: "BNPL Suite", color: "text-teal-400" },
   { id: "affirm", name: "Affirm", icon: Zap, provider: "BNPL Layer", color: "text-indigo-400" },
   { id: "progressive", name: "Progressive Leasing", icon: Layers, provider: "Enterprise Lease", color: "text-orange-400" },
 ];

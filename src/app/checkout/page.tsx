@@ -22,9 +22,12 @@ import {
   Building2,
   Wallet,
   ShoppingBag,
-  Clock
+  Clock,
+  QrCode,
+  FileText
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
 
 const STEPS = ["Identity", "Logistics", "Payment"];
 
@@ -47,17 +50,91 @@ const PAYMENT_METHODS = [
 
 export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState(0);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState("exp");
   const [selectedPaymentId, setSelectedPaymentId] = useState("stripe");
+  const [orderNumber] = useState(() => `NX-${Math.floor(100000 + Math.random() * 900000)}`);
   
   const cartItems = useCartStore((state) => state.items);
   const total = useCartStore((state) => state.getTotal());
-  const removeItem = useCartStore((state) => state.removeItem);
+  const clearCart = useCartStore((state) => state.clearCart);
 
   const selectedDelivery = DELIVERY_OPTIONS.find(opt => opt.id === selectedDeliveryId) || DELIVERY_OPTIONS[1];
 
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+  const nextStep = () => {
+    if (currentStep === STEPS.length - 1) {
+      executeTransaction();
+    } else {
+      setCurrentStep((prev) => Math.min(prev + 1, STEPS.length - 1));
+    }
+  };
+
+  const executeTransaction = () => {
+    setIsProcessing(true);
+    // Simulate enterprise transaction processing
+    setTimeout(() => {
+      setIsProcessing(false);
+      setIsCompleted(true);
+      clearCart();
+    }, 2500);
+  };
+
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+
+  if (isCompleted) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Navbar />
+        <div className="pt-32 pb-20 px-6 container mx-auto">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="max-w-2xl mx-auto glass-morphism border-primary/20 rounded-3xl p-12 text-center"
+          >
+            <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-8">
+              <CheckCircle2 className="w-10 h-10 text-primary" />
+            </div>
+            <h1 className="text-4xl font-headline text-white mb-4 tracking-tighter">Transaction Secured</h1>
+            <p className="text-muted-foreground mb-8 text-lg">Your enterprise deployment has been initialized. Reference ID: <span className="text-white font-code">{orderNumber}</span></p>
+            
+            <div className="space-y-4 mb-12 text-left bg-white/5 p-6 rounded-2xl border border-white/5">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Status</span>
+                <span className="text-emerald-400 font-bold uppercase tracking-widest text-[10px]">Processing Deployment</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Estimated Activation</span>
+                <span className="text-white">{selectedDelivery.eta}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Network Protocol</span>
+                <span className="text-white uppercase font-code text-xs">{selectedPaymentId} tunnel</span>
+              </div>
+              <Separator className="bg-white/10" />
+              <div className="flex justify-between font-bold">
+                <span className="text-white">Settled Amount</span>
+                <span className="text-primary">${(total + selectedDelivery.price).toLocaleString()}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Button asChild variant="outline" className="glass border-white/10 h-12 rounded-xl">
+                <Link href="/dashboard">
+                  <FileText className="w-4 h-4 mr-2" /> Receipt
+                </Link>
+              </Button>
+              <Button asChild className="bg-primary hover:bg-primary/80 h-12 rounded-xl">
+                <Link href="/">
+                  Return to Catalog <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -214,12 +291,25 @@ export default function CheckoutPage() {
                 )}
 
                 <div className="mt-12 flex items-center justify-between">
-                  <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0} className="text-muted-foreground hover:text-white">
+                  <Button variant="ghost" onClick={prevStep} disabled={currentStep === 0 || isProcessing} className="text-muted-foreground hover:text-white">
                     <ChevronLeft className="w-4 h-4 mr-2" /> Back
                   </Button>
-                  <Button onClick={nextStep} className="bg-primary hover:bg-primary/80 text-white rounded-xl h-12 px-8 font-bold">
-                    {currentStep === STEPS.length - 1 ? 'Execute Transaction' : 'Proceed to Step ' + (currentStep + 2)}
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                  <Button 
+                    onClick={nextStep} 
+                    disabled={isProcessing}
+                    className="bg-primary hover:bg-primary/80 text-white rounded-xl h-12 px-8 font-bold min-w-[180px]"
+                  >
+                    {isProcessing ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Processing...
+                      </div>
+                    ) : (
+                      <>
+                        {currentStep === STEPS.length - 1 ? 'Execute Transaction' : 'Proceed to Step ' + (currentStep + 2)}
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </>
+                    )}
                   </Button>
                 </div>
               </motion.div>
@@ -239,15 +329,7 @@ export default function CheckoutPage() {
                     <div key={item.id} className="flex justify-between items-start group">
                       <div className="flex-1 min-w-0 pr-2">
                         <p className="text-sm font-bold text-white truncate">{item.name}</p>
-                        <div className="flex items-center gap-3">
-                          <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
-                          <button 
-                            onClick={() => removeItem(item.id)}
-                            className="text-[10px] text-rose-400 hover:text-rose-300 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            Remove
-                          </button>
-                        </div>
+                        <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                       </div>
                       <span className="text-sm font-code text-muted-foreground flex-shrink-0">
                         ${(item.price * item.quantity).toLocaleString()}
